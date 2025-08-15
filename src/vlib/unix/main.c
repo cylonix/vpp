@@ -101,6 +101,9 @@ unix_signal_handler (int signum, siginfo_t * si, ucontext_t * uc)
 {
   uword fatal = 0;
 
+  uword cpu; /* __CYLONIX_ADD__ */
+  void *heap; /* __CYLONIX_ADD__ */
+
   /* These come in handy when looking at core files from optimized images */
   last_signum = signum;
   last_faulting_address = (uword) si->si_addr;
@@ -179,6 +182,34 @@ unix_signal_handler (int signum, siginfo_t * si, ucontext_t * uc)
 
       /* have to remove SIGABRT to avoid recursive - os_exit calling abort() */
       unsetup_signal_handlers (SIGABRT);
+
+      /* __BEGIN_CYLONIX_ADD__ */
+      if (signum == SIGSEGV) {
+        cpu = os_get_thread_index ();
+        heap = clib_per_cpu_mheaps[cpu];
+        vec_reset_length (syslog_msg);
+        /*
+         * During the api post dump, vl_msg_api_post_mortem_dump calls
+         * vec_resize_allocate_memory to allocate the memory of the output, if
+         * the mspace is locked, the process will stuck at aquiring the lock of
+         * mspace and dead lock. To avoid this issue, use abort() to exit the
+         * process when the mspace is locked.
+         */
+        if (mspace_is_locked(heap)) {
+          syslog_msg = format (syslog_msg,
+                               "segment fault abort(), avoid dead lock since "
+                               "mspace is locked");
+          syslog (LOG_ERR | LOG_DAEMON, "%s", syslog_msg);
+          abort();
+        } else {
+          syslog_msg = format (syslog_msg,
+                               "segment fault os_exit(1), elog/api dumped "
+                               "since mspace is not locked");
+          syslog (LOG_ERR | LOG_DAEMON, "%s", syslog_msg);
+          os_exit(1);
+        }
+      }
+      /* END_CYLONIX_MOD */
 
       /* os_exit(1) causes core generation, skip that for SIGINT, SIGHUP */
       if (signum == SIGINT || signum == SIGHUP)

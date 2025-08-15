@@ -104,7 +104,7 @@ ip6_add_interface_prefix_routes (ip6_main_t * im,
   if (address_length < 128)
     {
       /* set the glean route for the prefix */
-      fib_table_entry_update_one_path (fib_index, &key.prefix,
+      fib_table_entry_update_one_path (~0, fib_index, &key.prefix, /* __CYLONIX_MOD__ */
 				       FIB_SOURCE_INTERFACE,
 				       (FIB_ENTRY_FLAG_CONNECTED |
 					FIB_ENTRY_FLAG_ATTACHED),
@@ -157,7 +157,7 @@ ip6_add_interface_routes (vnet_main_t * vnm, u32 sw_if_index,
 	}
     }
 
-  fib_table_entry_update_one_path (fib_index, &pfx,
+  fib_table_entry_update_one_path (~0, fib_index, &pfx, /* __CYLONIX_MOD__ */
 				   FIB_SOURCE_INTERFACE,
 				   (FIB_ENTRY_FLAG_CONNECTED |
 				    FIB_ENTRY_FLAG_LOCAL),

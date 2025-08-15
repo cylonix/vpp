@@ -126,7 +126,7 @@ fib_table_get_less_specific_i (fib_table_t *fib_table,
 	pfx.fp_len -= 1;
     }
 
-    return (fib_table_lookup_i(fib_table, &pfx));    
+    return (fib_table_lookup_i(fib_table, &pfx));
 }
 
 fib_node_index_t
@@ -411,7 +411,7 @@ fib_table_entry_special_add (u32 fib_index,
     dpo_id_t tmp_dpo = DPO_INVALID;
 
     dpo_copy(&tmp_dpo, drop_dpo_get(fib_proto_to_dpo(prefix->fp_proto)));
- 
+
     fib_entry_index = fib_table_entry_special_dpo_add(fib_index, prefix, source,
                                                       flags, &tmp_dpo);
 
@@ -487,7 +487,7 @@ fib_table_entry_special_remove (u32 fib_index,
  * fib_table_route_path_fixup
  *
  * Convert attached hosts to attached next-hops.
- * 
+ *
  * This special case is required because an attached path will link to a
  * glean, and the FIB entry will have the interface or API/CLI source. When
  * the ARP/ND process is completes then that source (which will provide a
@@ -573,7 +573,7 @@ fib_table_entry_path_add (u32 fib_index,
 
     vec_add1(paths, path);
 
-    fib_entry_index = fib_table_entry_path_add2(fib_index, prefix,
+    fib_entry_index = fib_table_entry_path_add2(~0, fib_index, prefix, /* __CYLONIX_MOD__ */
 						source, flags, paths);
 
     vec_free(paths);
@@ -588,7 +588,8 @@ fib_route_path_cmp_for_sort (void * v1,
 }
 
 fib_node_index_t
-fib_table_entry_path_add2 (u32 fib_index,
+fib_table_entry_path_add2 (u32 ttl, /* __CYLONIX_MOD__ */
+			   u32 fib_index, /* __CYLONIX_MOD__ */
 			   const fib_prefix_t *prefix,
 			   fib_source_t source,
 			   fib_entry_flag_t flags,
@@ -613,7 +614,7 @@ fib_table_entry_path_add2 (u32 fib_index,
 
     if (FIB_NODE_INDEX_INVALID == fib_entry_index)
     {
-	fib_entry_index = fib_entry_create(fib_index, prefix,
+	fib_entry_index = fib_entry_create(ttl, fib_index, prefix, /* __CYLONIX_MOD__ */
 					   source, flags,
 					   rpaths);
 
@@ -625,7 +626,7 @@ fib_table_entry_path_add2 (u32 fib_index,
         int was_sourced;
 
         was_sourced = fib_entry_is_sourced(fib_entry_index, source);
-	fib_entry_path_add(fib_entry_index, source, flags, rpaths);;
+        fib_entry_path_add(ttl, fib_entry_index, source, flags, rpaths); /* __CYLONIX_MOD__ */
 
         if (was_sourced != fib_entry_is_sourced(fib_entry_index, source))
         {
@@ -753,7 +754,8 @@ fib_table_entry_path_remove (u32 fib_index,
 }
 
 fib_node_index_t
-fib_table_entry_update (u32 fib_index,
+fib_table_entry_update(u32 ttl, /* __CYLONIX_MOD__ */
+			u32 fib_index, /* __CYLONIX_MOD__ */
 			const fib_prefix_t *prefix,
 			fib_source_t source,
 			fib_entry_flag_t flags,
@@ -778,7 +780,7 @@ fib_table_entry_update (u32 fib_index,
 
     if (FIB_NODE_INDEX_INVALID == fib_entry_index)
     {
-    	fib_entry_index = fib_entry_create(fib_index, prefix,
+        fib_entry_index = fib_entry_create(ttl, fib_index, prefix, /* __CYLONIX_MOD__ */
     					   source, flags,
 					   paths);
 
@@ -790,7 +792,7 @@ fib_table_entry_update (u32 fib_index,
         int was_sourced;
 
         was_sourced = fib_entry_is_sourced(fib_entry_index, source);
-    	fib_entry_update(fib_entry_index, source, flags, paths);
+        fib_entry_update(ttl, fib_entry_index, source, flags, paths); /* __CYLONIX_MOD__ */
 
         if (was_sourced != fib_entry_is_sourced(fib_entry_index, source))
         {
@@ -802,7 +804,8 @@ fib_table_entry_update (u32 fib_index,
 }
 
 fib_node_index_t
-fib_table_entry_update_one_path (u32 fib_index,
+fib_table_entry_update_one_path(u32 ttl, /* __CYLONIX_MOD__ */
+                 u32 fib_index, /* __CYLONIX_MOD__ */
 				 const fib_prefix_t *prefix,
 				 fib_source_t source,
 				 fib_entry_flag_t flags,
@@ -828,8 +831,8 @@ fib_table_entry_update_one_path (u32 fib_index,
 
     vec_add1(paths, path);
 
-    fib_entry_index = 
-	fib_table_entry_update(fib_index, prefix, source, flags, paths);
+    fib_entry_index =
+	fib_table_entry_update(ttl, fib_index, prefix, source, flags, paths); /* __CYLONIX_MOD__ */
 
     vec_free(paths);
 
@@ -932,7 +935,7 @@ fib_table_entry_local_label_add (u32 fib_index,
 				 mpls_label_t label)
 {
     fib_node_index_t fib_entry_index;
- 
+
     fib_entry_index = fib_table_lookup_exact_match(fib_index, prefix);
 
     if (FIB_NODE_INDEX_INVALID == fib_entry_index ||
@@ -1130,7 +1133,7 @@ fib_table_find_or_create_and_lock_i (fib_protocol_t proto,
 	fi = mpls_fib_table_find_or_create_and_lock(table_id, src);
         break;
     default:
-        return (~0);        
+        return (~0);
     }
 
     fib_table = fib_table_get(fi, proto);
@@ -1194,7 +1197,7 @@ fib_table_create_and_lock (fib_protocol_t proto,
 	fi = mpls_fib_table_create_and_lock(src);
         break;
    default:
-        return (~0);        
+        return (~0);
     }
 
     fib_table = fib_table_get(fi, proto);

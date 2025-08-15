@@ -633,7 +633,7 @@ nat64_add_del_prefix_command_fn (vlib_main_t * vm, unformat_input_t * input,
 	  fib_index =
 	    fib_table_find_or_create_and_lock (FIB_PROTOCOL_IP6,
 					       vrf_id, nat_fib_src_hi);
-	  fib_table_entry_update_one_path (fib_index, &fibpfx,
+	  fib_table_entry_update_one_path (~0, fib_index, &fibpfx, /* __CYLONIX_MOD__ */
 					   nat_fib_src_hi,
 					   FIB_ENTRY_FLAG_NONE,
 					   DPO_PROTO_IP6, NULL,

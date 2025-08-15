@@ -24,6 +24,8 @@
 extern vlib_node_registration_t wg_input_node;
 extern vlib_node_registration_t wg_output_tun_node;
 
+extern vlib_log_class_t wg_logger; /* __CYLONIX_ADD__ */
+#define WG_DBG(...) vlib_log_debug (wg_logger, __VA_ARGS__) /* __CYLONIX_ADD__ */
 typedef struct wg_per_thread_data_t_
 {
   u8 data[WG_DEFAULT_DATA_SIZE];
@@ -35,6 +37,7 @@ typedef struct
 
   u16 msg_id_base;
 
+  bool nat_traversal; /* __CYLONIX_ADD__ */
   wg_index_table_t index_table;
 
   u32 in_fq_index;

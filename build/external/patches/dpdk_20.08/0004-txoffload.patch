@@ -1,0 +1,12 @@
+diff --git a/drivers/net/virtio/virtqueue.h b/drivers/net/virtio/virtqueue.h
+index 105a9c00c..27ea76b79 100644
+--- a/drivers/net/virtio/virtqueue.h
++++ b/drivers/net/virtio/virtqueue.h
+@@ -628,6 +628,7 @@ virtqueue_xmit_offload(struct virtio_net_hdr *hdr,
+ 			struct rte_mbuf *cookie,
+ 			bool offload)
+ {
++	memset(hdr, 0, sizeof(*hdr));
+ 	if (offload) {
+ 		if (cookie->ol_flags & PKT_TX_TCP_SEG)
+ 			cookie->ol_flags |= PKT_TX_TCP_CKSUM;

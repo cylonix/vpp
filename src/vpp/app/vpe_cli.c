@@ -106,7 +106,7 @@ virtual_ip_cmd_fn_command_fn (vlib_main_t * vm,
       rpath->frp_label_stack = NULL;
     }
 
-  fib_table_entry_path_add2 (0,	// default FIB table
+  fib_table_entry_path_add2 (~0, 0,	// default FIB table /* __CYLONIX_MOD__ */
 			     &prefix,
 			     FIB_SOURCE_CLI, FIB_ENTRY_FLAG_NONE, rpaths);
 

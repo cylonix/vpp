@@ -317,7 +317,7 @@ ip4_add_subnet_bcast_route (u32 fib_index,
 
   if (iflags & VNET_SW_INTERFACE_FLAG_DIRECTED_BCAST)
     {
-      fib_table_entry_update_one_path (fib_index, pfx,
+      fib_table_entry_update_one_path (~0, fib_index, pfx, /* __CYLONIX_MOD__ */
                                        FIB_SOURCE_INTERFACE,
                                        FIB_ENTRY_FLAG_NONE,
                                        DPO_PROTO_IP4,
@@ -387,7 +387,7 @@ ip4_add_interface_prefix_routes (ip4_main_t *im,
       pfx_special.fp_addr.ip4.as_u32 = address->as_u32;
 
       /* set the glean route for the prefix */
-      fib_table_entry_update_one_path (fib_index, &pfx_special,
+      fib_table_entry_update_one_path (~0, fib_index, &pfx_special, /* __CYLONIX_MOD__ */
 				       FIB_SOURCE_INTERFACE,
 				       (FIB_ENTRY_FLAG_CONNECTED |
 					FIB_ENTRY_FLAG_ATTACHED),
@@ -429,7 +429,7 @@ ip4_add_interface_prefix_routes (ip4_main_t *im,
       pfx_special.fp_addr.ip4.as_u32 =
 	address->as_u32 ^ clib_host_to_net_u32(1);
 
-      fib_table_entry_update_one_path (fib_index, &pfx_special,
+      fib_table_entry_update_one_path (~0, fib_index, &pfx_special, /* __CYLONIX_MOD__*/
 				       FIB_SOURCE_INTERFACE,
 				       (FIB_ENTRY_FLAG_ATTACHED),
 				       DPO_PROTO_IP4,
@@ -480,7 +480,7 @@ ip4_add_interface_routes (u32 sw_if_index,
 	}
     }
 
-  fib_table_entry_update_one_path (fib_index, &pfx,
+  fib_table_entry_update_one_path (~0, fib_index, &pfx, /* __CYLONIX_MOD__ */
                                    FIB_SOURCE_INTERFACE,
                                    (FIB_ENTRY_FLAG_CONNECTED |
                                     FIB_ENTRY_FLAG_LOCAL),
@@ -586,7 +586,7 @@ ip4_del_interface_prefix_routes (ip4_main_t * im,
 	  pfx_special.fp_addr.ip4 = *new_src_addr;
 
 	  /* set new glean route for the prefix */
-	  fib_table_entry_update_one_path (fib_index, &pfx_special,
+	  fib_table_entry_update_one_path (~0, fib_index, &pfx_special, /* __CYLONIX_MOD__ */
 					   FIB_SOURCE_INTERFACE,
 					   (FIB_ENTRY_FLAG_CONNECTED |
 					    FIB_ENTRY_FLAG_ATTACHED),
@@ -1738,6 +1738,21 @@ always_inline u8
 ip4_local_classify (vlib_buffer_t * b, ip4_header_t * ip, u16 * next)
 {
   ip_lookup_main_t *lm = &ip4_main.lookup_main;
+
+#ifdef CYLONIX_FEATURE
+  udp_header_t    *udp   = ((void*)ip) + sizeof(ip4_header_t);
+  if (ip->protocol == IP_PROTOCOL_UDP &&
+        udp->dst_port == clib_host_to_net_u16(4789)) {
+    // cylonix_log("RCV VXLAN: %d, buffer: %p, offset: %d\n",
+    //             udp->src_port, b, b->current_data);
+    *next = IP_LOCAL_NEXT_UDP_LOOKUP;
+    SET_VLIB_BUFFER_FLAGS_FROM_VXLAN(b);
+    SET_VLIB_BUFFER_FROM_VXLAN_OFFSET(b,                 \
+      (b->current_data + sizeof(ip4_header_t) +          \
+        sizeof(udp_header_t) + sizeof(vxlan_header_t)));
+    return IP_LOCAL_PACKET_TYPE_L4;
+  }
+#endif
 
   if (PREDICT_FALSE (ip4_is_fragment (ip)))
     {

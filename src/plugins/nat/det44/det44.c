@@ -65,7 +65,7 @@ det44_add_del_addr_to_fib (ip4_address_t * addr, u8 p_len, u32 sw_if_index,
 
   if (is_add)
     {
-      fib_table_entry_update_one_path (fib_index,
+      fib_table_entry_update_one_path (~0, fib_index, /* __CYLONIX_MOD__ */
 				       &prefix,
 				       dm->fib_src_low,
 				       (FIB_ENTRY_FLAG_CONNECTED |

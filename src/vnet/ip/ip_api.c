@@ -576,7 +576,7 @@ ip_route_add_del_t_handler (vl_api_ip_route_add_del_t * mp, u32 * stats_index)
 	goto out;
     }
 
-  rv = fib_api_route_add_del (mp->is_add,
+  rv = fib_api_route_add_del (mp->route.ttl, mp->is_add, /* __CYLONIX_MOD__ */
 			      mp->is_multipath,
 			      fib_index, &pfx, entry_flags, rpaths);
 

@@ -287,6 +287,28 @@ vlib_buffer_get_ip_fib_index (vlib_buffer_t * b, u8 is_ip4)
 	  : vlib_buffer_get_ip6_fib_index) (b);
 }
 
+#ifdef CYLONIX_DEBUG
+/* log_pf is declared in ip.c */
+extern FILE *log_pf;
+always_inline int cylonix_log(const char* fmt, ...) {
+  va_list argptr;
+  if (log_pf == NULL) {
+    return -1;
+  }
+  va_start(argptr, fmt);
+  vfprintf(log_pf, fmt, argptr);
+  va_end(argptr);
+
+  fflush(log_pf);
+
+  return 0;
+}
+#else
+always_inline int cylonix_log(const char* fmt, ...) {
+  return 0;
+}
+#endif
+
 #endif /* included_ip_main_h */
 
 /*

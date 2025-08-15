@@ -341,14 +341,14 @@ compute_sr_te_automated_steering_fib_entry (mpls_sr_steering_policy_t *
 
   vec_add1 (paths, path);
   if (steer_pl->classify.traffic_type == SR_STEER_IPV6)
-    fib_table_entry_update (fib_table_find
+    fib_table_entry_update (~0, fib_table_find /* __CYLONIX_MOD__ */
 			    (FIB_PROTOCOL_IP6,
 			     (steer_pl->classify.fib_table !=
 			      (u32) ~ 0 ? steer_pl->classify.fib_table : 0)),
 			    &pfx, FIB_SOURCE_SR,
 			    FIB_ENTRY_FLAG_LOOSE_URPF_EXEMPT, paths);
   else if (steer_pl->classify.traffic_type == SR_STEER_IPV4)
-    fib_table_entry_update (fib_table_find
+    fib_table_entry_update (~0, fib_table_find /* __CYLONIX_MOD__ */
 			    (FIB_PROTOCOL_IP4,
 			     (steer_pl->classify.fib_table !=
 			      (u32) ~ 0 ? steer_pl->classify.fib_table : 0)),
@@ -493,7 +493,7 @@ sr_mpls_steering_policy_add (mpls_label_t bsid, u32 table_id,
 	  path.frp_fib_index = 0;
 	  path.frp_preference = 0;
 	  vec_add1 (paths, path);
-	  fib_table_entry_path_add2 (fib_table_find
+	  fib_table_entry_path_add2 (~0, fib_table_find /* __CYLONIX_MOD__ */
 				     (FIB_PROTOCOL_IP6,
 				      (table_id != (u32) ~ 0 ? table_id : 0)),
 				     &pfx, FIB_SOURCE_SR,
@@ -508,7 +508,7 @@ sr_mpls_steering_policy_add (mpls_label_t bsid, u32 table_id,
 	  path.frp_fib_index = 0;
 	  path.frp_preference = 0;
 	  vec_add1 (paths, path);
-	  fib_table_entry_path_add2 (fib_table_find
+	  fib_table_entry_path_add2 (~0, fib_table_find /* __CYLONIX_MOD__ */
 				     (FIB_PROTOCOL_IP4,
 				      (table_id != (u32) ~ 0 ? table_id : 0)),
 				     &pfx, FIB_SOURCE_SR,

@@ -188,6 +188,21 @@ wg_handshake_process (vlib_main_t * vm, wg_main_t * wmp, vlib_buffer_t * b)
 	     message->encrypted_static, message->encrypted_timestamp))
 	  {
 	    peer = wg_peer_get (rp->r_peer_idx);
+	    /* __BEGIN_CYLONIX_ADD__ */
+	    if (wmp->nat_traversal)
+	    {
+	      if ((ip46_address_is_ip4(&peer->dst.addr) && !ip46_address_is_equal_v4(&peer->dst.addr, &ip4_src)) ||
+	          peer->dst.port != udp_src_port){
+	        WG_DBG("handshake process old dst ip %U new dst ip %U old port %d new port %d",
+	              format_ip46_address, &peer->dst.addr, IP46_TYPE_IP4,
+	              format_ip4_address, &ip4_src,
+	              peer->dst.port, udp_src_port);
+	        ip46_address_set_ip4(&peer->dst.addr, &ip4_src);
+	        peer->dst.port = udp_src_port;
+	        wg_peer_if_update_on_handshake_init(peer, wg_if);
+	      }
+	    }
+	    /* __END_CYLONIX_ADD__ */
 	  }
 	else
 	  {

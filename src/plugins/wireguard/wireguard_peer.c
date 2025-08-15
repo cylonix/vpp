@@ -267,6 +267,37 @@ wg_peer_fill (vlib_main_t * vm, wg_peer_t * peer,
   return (0);
 }
 
+/* __BEGIN_CYLONIX_ADD__ */
+void wg_peer_if_update_on_handshake_init (wg_peer_t * peer, wg_if_t *wgi)
+{
+  peer->rewrite = wg_peer_build_rewrite (peer);
+  if (INDEX_INVALID != peer->adj_index)
+  {
+    adj_unlock (peer->adj_index);
+    wg_peer_by_adj_index[peer->adj_index] = INDEX_INVALID;
+  }
+  wg_peer_fib_flush (peer);
+  peer->adj_index = adj_nbr_add_or_lock (FIB_PROTOCOL_IP4,
+					 VNET_LINK_IP4,
+					 &peer->dst.addr, wgi->sw_if_index);
+
+  vec_validate_init_empty (wg_peer_by_adj_index,
+			   peer->adj_index, INDEX_INVALID);
+  wg_peer_by_adj_index[peer->adj_index] = peer - wg_peer_pool;
+
+  adj_nbr_midchain_update_rewrite (peer->adj_index,
+				   NULL,
+				   NULL,
+				   ADJ_FLAG_MIDCHAIN_IP_STACK,
+				   vec_dup (peer->rewrite));
+  wg_peer_adj_stack (peer);
+
+  wg_peer_fib_populate (peer,
+      fib_table_get_index_for_sw_if_index
+      (FIB_PROTOCOL_IP4, peer->wg_sw_if_index));
+}
+/* __END_CYLONIX_ADD__ */
+
 int
 wg_peer_add (u32 tun_sw_if_index,
 	     const u8 public_key[NOISE_PUBLIC_KEY_LEN],
@@ -345,8 +376,10 @@ wg_peer_remove (index_t peeri)
   wgi = wg_if_get (wg_if_find_by_sw_if_index (peer->wg_sw_if_index));
   wg_if_peer_remove (wgi, peeri);
 
-  vnet_feature_enable_disable ("ip4-output", "wg-output-tun",
-			       peer->wg_sw_if_index, 0, 0, 0);
+  /* __BEGIN_CYLONIX_MOD__ */
+  // vnet_feature_enable_disable ("ip4-output", "wg-output-tun",
+  // 		       peer->wg_sw_if_index, 0, 0, 0);
+  /* __END_CYLONIX_MOD__ */
 
   noise_remote_clear (wmp->vlib_main, &peer->remote);
   wg_peer_clear (wmp->vlib_main, peer);

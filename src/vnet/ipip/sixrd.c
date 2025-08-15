@@ -350,7 +350,7 @@ sixrd_add_tunnel (ip6_address_t * ip6_prefix, u8 ip6_prefix_len,
   /* *INDENT-ON* */
 
   fib_table_lock (ip6_fib_index, FIB_PROTOCOL_IP6, FIB_SOURCE_6RD);
-  fib_table_entry_update_one_path (ip6_fib_index, &pfx6, FIB_SOURCE_6RD,
+  fib_table_entry_update_one_path (~0, ip6_fib_index, &pfx6, FIB_SOURCE_6RD, /* __CYLONIX_MOD__ */
 				   FIB_ENTRY_FLAG_ATTACHED, DPO_PROTO_IP6,
 				   &ADJ_BCAST_ADDR, t->sw_if_index, ~0, 1,
 				   NULL, FIB_ROUTE_PATH_FLAG_NONE);

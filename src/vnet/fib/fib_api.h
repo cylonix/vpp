@@ -41,7 +41,8 @@ extern int fib_api_table_id_decode(fib_protocol_t fproto,
 /**
  * Adding routes from the API
  */
-extern int fib_api_route_add_del (u8 is_add,
+extern int fib_api_route_add_del (u32 ttl, /* __CYLONIX_MOD__ */
+                                  u8 is_add, /* __CYLONIX_MOD__ */
                                   u8 is_multipath,
                                   u32 fib_index,
                                   const fib_prefix_t * prefix,

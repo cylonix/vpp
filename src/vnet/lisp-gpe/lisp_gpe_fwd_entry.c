@@ -282,7 +282,7 @@ ip_src_fib_add_route (u32 src_fib_index,
   rpaths = lisp_gpe_mk_fib_paths (paths);
 
   fib_node_index_t fib_entry_index =
-    fib_table_entry_update (src_fib_index, &src_fib_prefix, FIB_SOURCE_LISP,
+    fib_table_entry_update (~0, src_fib_index, &src_fib_prefix, FIB_SOURCE_LISP, /* __CYLONIX_MOD__ */
 			    FIB_ENTRY_FLAG_NONE, rpaths);
   vec_free (rpaths);
   return fib_entry_index;
@@ -354,7 +354,7 @@ create_fib_entries (lisp_gpe_fwd_entry_t * lfe)
 	  if (vec_len (lgm->native_fwd_rpath[ip_version]))
 	    {
 	      ip_prefix_to_fib_prefix (&lfe->key->rmt.ippref, &fib_prefix);
-	      fi = fib_table_entry_update (lfe->eid_fib_index, &fib_prefix,
+	      fi = fib_table_entry_update (~0, lfe->eid_fib_index, &fib_prefix, /* __CYLONIX_MOD__ */
 					   FIB_SOURCE_LISP,
 					   FIB_ENTRY_FLAG_NONE,
 					   lgm->native_fwd_rpath[ip_version]);

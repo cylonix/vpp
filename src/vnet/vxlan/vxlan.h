@@ -183,6 +183,9 @@ typedef struct
   /* Record used instances */
   uword *instance_used;
   u32 flow_id_start;
+
+  /* Logger */
+  vlib_log_class_t log; /* __CYLONIX_ADD__ */
 } vxlan_main_t;
 
 extern vxlan_main_t vxlan_main;
@@ -194,6 +197,8 @@ extern vlib_node_registration_t vxlan6_encap_node;
 extern vlib_node_registration_t vxlan4_flow_input_node;
 
 u8 *format_vxlan_encap_trace (u8 * s, va_list * args);
+
+#define VXLAN_DBG(...) vlib_log_debug (vxlan_main.log, __VA_ARGS__); /* __CYLONIX_ADD__ */
 
 typedef struct
 {

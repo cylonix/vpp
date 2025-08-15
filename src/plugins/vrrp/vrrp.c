@@ -351,6 +351,11 @@ vrrp_vr_transition (vrrp_vr_t * vr, vrrp_vr_state_t new_state, void *data)
   /* add/delete virtual MAC address on NIC if necessary */
   vrrp_vr_transition_vmac (vr, new_state);
 
+  /* __BEGIN_CYLONIX_ADD__ */
+  /* flush l2 fib table if necessary */
+  vrrp_vr_flush_l2fib (vr, new_state);
+  /* __END_CYLONIX_ADD__ */
+
   vr->runtime.state = new_state;
 }
 
@@ -383,7 +388,8 @@ vrrp_intf_enable_disable_mcast (u8 enable, u32 sw_if_index, u8 is_ipv6)
 {
   vrrp_main_t *vrm = &vrrp_main;
   vrrp_intf_t *intf;
-  u32 fib_index;
+  u32 fib_index, i; /* __CYLONIX_MOD__ */
+  u32 n_vrs_in_fib = 0; /* __CYLONIX_ADD__ */
   const mfib_prefix_t *vrrp_prefix;
   fib_protocol_t proto;
   vnet_link_t link_type;
@@ -418,9 +424,18 @@ vrrp_intf_enable_disable_mcast (u8 enable, u32 sw_if_index, u8 is_ipv6)
   via_itf.frp_proto = fib_proto_to_dpo (proto);
   fib_index = mfib_table_get_index_for_sw_if_index (proto, sw_if_index);
 
+  /* __BEGIN_CYLONIX_ADD__ */
+  vec_foreach_index (i, vrm->vrrp_intfs)
+    {
+      if (mfib_table_get_index_for_sw_if_index (proto, i) != fib_index)
+	continue;
+
+      n_vrs_in_fib += vrrp_intf_num_vrs (i, is_ipv6);
+    }
+  /* __END_CYLONIX_ADD__ */
+
   if (enable)
     {
-      if (pool_elts (vrm->vrs) == 1)
 	mfib_table_entry_path_update (fib_index, vrrp_prefix, MFIB_SOURCE_API,
 				      &for_us);
 
@@ -431,7 +446,7 @@ vrrp_intf_enable_disable_mcast (u8 enable, u32 sw_if_index, u8 is_ipv6)
     }
   else
     {
-      if (pool_elts (vrm->vrs) == 0)
+      if (n_vrs_in_fib == 0) /* __CYLONIX_MOD__ */
 	mfib_table_entry_path_remove (fib_index, vrrp_prefix, MFIB_SOURCE_API,
 				      &for_us);
 
@@ -1156,6 +1171,21 @@ vrrp_ip4_add_del_interface_addr (ip4_main_t * im,
 				 u32 if_address_index, u32 is_del)
 {
   vrrp_intf_tracking_vrs_compute (sw_if_index, NULL, 0 /* is_ipv6 */ );
+
+  /* __BEGIN_CYLONIX_ADD__ */
+  /*
+   * When vpp restart, vpp-agent will start vrrp before config its address.
+   * So we need to trigger it when address is added.
+   */
+  if (is_del == 0) {
+    vrrp_intf_update_t pending = {
+        .type = VRRP_IF_UPDATE_SW_ADMIN,
+        .sw_if_index = sw_if_index,
+        .intf_up = true,
+        };
+    vrrp_sw_interface_up_down (&pending);
+  }
+  /* __END_CYLONIX_ADD__ */
 }
 
 static ip6_link_delegate_id_t vrrp_ip6_delegate_id;

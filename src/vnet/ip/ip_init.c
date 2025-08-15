@@ -40,12 +40,20 @@
 #include <vnet/ip/ip.h>
 
 ip_main_t ip_main;
+#ifdef CYLONIX_DEBUG
+FILE *log_pf;
+#endif
 
 clib_error_t *
 ip_main_init (vlib_main_t * vm)
 {
   ip_main_t *im = &ip_main;
   clib_error_t *error = 0;
+
+#ifdef CYLONIX_DEBUG
+  log_pf = fopen("/tmp/vpp_deubg.log", "w+");
+  // Ignore if it is failed to open the log file
+#endif
 
   clib_memset (im, 0, sizeof (im[0]));
 

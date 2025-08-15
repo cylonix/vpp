@@ -151,6 +151,19 @@ tap_create_if (vlib_main_t * vm, tap_create_if_args_t * args)
   unsigned int offload = 0;
   int sndbuf = 0;
 
+#ifdef CYLONIX_FEATURE
+  u32 table_id = 0;
+  unformat_input_t tmp_input;
+  char buffer[256];
+  sscanf((const char *)args->host_namespace, "c_%u", &table_id);
+    if (table_id != 0) {
+    sprintf(buffer, "enable netlink-only netns-name %s table %u", args->host_namespace, table_id);
+    unformat_init_string (&tmp_input, buffer,
+      strlen (buffer));
+    vlib_cli_input (vm, &tmp_input, 0, 0);
+  }
+#endif
+
   if (args->id != ~0)
     {
       if (clib_bitmap_get (tm->tap_ids, args->id))
@@ -1000,6 +1013,24 @@ tap_mtu_config (vlib_main_t * vm, unformat_input_t * input)
 
   return 0;
 }
+
+#ifdef CYLONIX_FEATURE
+u32
+tap_lookup_sw_if_index_from_tap_if_index (u32 tap_if_index)
+{
+  virtio_main_t *mm = &virtio_main;
+  virtio_if_t *vif = NULL;
+  pool_foreach (vif, mm->interfaces, {
+      if (vif->type != VIRTIO_IF_TYPE_TAP) {
+        continue;
+      }
+      if (vif->ifindex == tap_if_index) {
+        return vif->sw_if_index;
+      }
+  });
+  return ~0;
+}
+#endif
 
 /* tap { host-mtu <size> } configuration. */
 VLIB_CONFIG_FUNCTION (tap_mtu_config, "tap");

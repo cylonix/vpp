@@ -265,7 +265,7 @@ session_add_del_route_via_lookup_in_table (u32 in_table_id, u32 via_table_id,
   rpath->frp_flags |= FIB_ROUTE_PATH_DEAG;
 
   if (is_add)
-    fib_table_entry_path_add2 (in_fib_index, &prefix, FIB_SOURCE_CLI,
+    fib_table_entry_path_add2 (~0,in_fib_index, &prefix, FIB_SOURCE_CLI,
 			       FIB_ENTRY_FLAG_NONE, rpath);
   else
     fib_table_entry_path_remove2 (in_fib_index, &prefix, FIB_SOURCE_CLI,

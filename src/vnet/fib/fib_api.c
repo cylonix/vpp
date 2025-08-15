@@ -16,6 +16,7 @@
 #include <vnet/vnet.h>
 #include <vlibmemory/api.h>
 #include <vnet/fib/fib_api.h>
+#include <vnet/fib/ip4_fib.h>
 #include <vnet/ip/ip_types_api.h>
 #include <vnet/fib/fib_table.h>
 #include <vnet/mfib/mfib_table.h>
@@ -457,7 +458,8 @@ fib_api_path_encode (const fib_route_path_t * rpath,
 }
 
 int
-fib_api_route_add_del (u8 is_add,
+fib_api_route_add_del (u32 ttl, /* __CYLONIX_MOD__ */
+                       u8 is_add, /* __CYLONIX_MOD__ */
                        u8 is_multipath,
                        u32 fib_index,
                        const fib_prefix_t * prefix,
@@ -471,7 +473,8 @@ fib_api_route_add_del (u8 is_add,
 
         /* Iterative path add/remove */
         if (is_add)
-            fib_table_entry_path_add2 (fib_index,
+            fib_table_entry_path_add2 (ttl, /* __CYLONIX_MOD__ */
+                                       fib_index, /* __CYLONIX_MOD__ */
                                        prefix,
                                        FIB_SOURCE_API,
                                        entry_flags,
@@ -490,7 +493,8 @@ fib_api_route_add_del (u8 is_add,
                 return (VNET_API_ERROR_NO_PATHS_IN_ROUTE);
 
             /* path replacement */
-            fib_table_entry_update (fib_index,
+            fib_table_entry_update (ttl, /* __CYLONIX_MOD__ */
+                                    fib_index, /* __CYLONIX_MOD__ */
                                     prefix,
                                     FIB_SOURCE_API,
                                     entry_flags,
@@ -569,3 +573,104 @@ fib_proto_to_api_address_family (fib_protocol_t fproto)
     ASSERT(0);
     return (ADDRESS_IP4);
 }
+
+/* __BEGIN_CYLONIX_ADD__ */
+static fib_table_walk_rc_t
+fib_delete_walk_cb (fib_node_index_t fib_entry_index,
+                      void *arg)
+{
+    fib_node_index_t **ctx = arg;
+    fib_entry_t *fib_entry = NULL;
+
+    fib_entry = fib_entry_get(fib_entry_index);
+    if (fib_entry && fib_entry->ttl > 0 &&
+        fib_entry->ttl < vlib_time_now(vlib_get_main())) {
+        //printf("Add fib index into the vec: %u\n", fib_entry_index);
+        vec_add1(*ctx, fib_entry_index);
+        //printf("Add fib index into the vec: %u\n", fib_entry_index);
+    }
+
+    return (FIB_TABLE_WALK_CONTINUE);
+}
+
+/**
+ * @brief The 'fib-ttl' process's main loop.
+ */
+static uword
+fib_ttl_process (vlib_main_t * vm,
+		  vlib_node_runtime_t * node,
+		  vlib_frame_t * f)
+{
+    f64 sleep_time = 1.0;
+    u32 max_process_entries = 1000;
+    fib_table_t *fib_table;
+    u32 count = 0;
+    fib_node_index_t *fib_node_index_vec= NULL;
+    fib_node_index_t *fib_entry_index;
+
+    while (1)
+    {
+        vlib_process_wait_for_event_or_clock(vm, sleep_time);
+        count = 0;
+
+        /*
+         * Walk the entire fibs and delete the ttl expired entries.
+         * TODO: should have more effcient way to do this.
+         */
+        pool_foreach (fib_table, ip4_main.fibs,
+        ({
+            fib_node_index_vec = NULL;
+            fib_table_walk(fib_table->ft_index,
+                           FIB_PROTOCOL_IP4,
+                           fib_delete_walk_cb,
+                           &fib_node_index_vec);
+            vec_foreach(fib_entry_index, fib_node_index_vec)
+            {
+                //printf("The fib index is: %u\n", *fib_entry_index);
+                fib_table_entry_delete_index(*fib_entry_index, FIB_SOURCE_CLI);
+                count ++;
+                if (count>= max_process_entries) {
+                    goto ip4_out;
+                }
+            }
+            vec_free(fib_node_index_vec);
+        }));
+ip4_out:
+            if (count>= max_process_entries) {
+                continue;
+            }
+        pool_foreach (fib_table, ip6_main.fibs,
+        ({
+            fib_node_index_vec = NULL;
+            fib_table_walk(fib_table->ft_index,
+                           FIB_PROTOCOL_IP6,
+                           fib_delete_walk_cb,
+                           &fib_node_index_vec);
+            vec_foreach(fib_entry_index, fib_node_index_vec)
+            {
+                fib_table_entry_delete_index(*fib_entry_index, FIB_SOURCE_CLI);
+                count ++;
+                if (count>= max_process_entries) {
+                    goto ip6_out;
+                }
+            }
+            vec_free(fib_node_index_vec);
+        }));
+
+ip6_out:
+        continue;
+    }
+    /*
+     * Unreached
+     */
+    ASSERT(!"WTF");
+    return 0;
+}
+
+/* *INDENT-OFF* */
+VLIB_REGISTER_NODE (fib_walk_process_node,static) = {
+    .function = fib_ttl_process,
+    .type = VLIB_NODE_TYPE_PROCESS,
+    .name = "fib-ttl",
+};
+/* __END_CYLONIX_ADD__ */

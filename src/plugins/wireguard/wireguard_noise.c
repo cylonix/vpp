@@ -559,7 +559,7 @@ noise_remote_encrypt (vlib_main_t * vm, noise_remote_t * r, uint32_t * r_idx,
    *  - our send counter to be less than REJECT_AFTER_MESSAGES
    */
   if (!kp->kp_valid ||
-      wg_birthdate_has_expired (kp->kp_birthdate, REJECT_AFTER_TIME) ||
+      // wg_birthdate_has_expired (kp->kp_birthdate, REJECT_AFTER_TIME) || /* __CYLONIX_MOD__ */
       kp->kp_ctr.c_recv >= REJECT_AFTER_MESSAGES ||
       ((*nonce = noise_counter_send (&kp->kp_ctr)) > REJECT_AFTER_MESSAGES))
     goto error;
@@ -582,7 +582,12 @@ noise_remote_encrypt (vlib_main_t * vm, noise_remote_t * r, uint32_t * r_idx,
    *    REKEY_AFTER_TIME seconds */
   ret = SC_KEEP_KEY_FRESH;
   if ((kp->kp_valid && *nonce >= REKEY_AFTER_MESSAGES) ||
-      (kp->kp_is_initiator &&
+      /*
+       * __BEGIN_CYLONIX_MOD__
+       * Force handshake init if kp_birthdate not updated in REKEY_AFTER_TIME
+       */
+      (/* kp->kp_is_initiator && */
+       /* __END_CYLONIX_MOD__ */
        wg_birthdate_has_expired (kp->kp_birthdate, REKEY_AFTER_TIME)))
     goto error;
 

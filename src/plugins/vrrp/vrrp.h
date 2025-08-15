@@ -17,6 +17,9 @@
 #include <vppinfra/hash.h>
 #include <vppinfra/error.h>
 
+#include <vnet/l2/l2_fib.h> /* __CYLONIX_ADD__ */
+#include <vnet/l2/l2_input.h> /* __CYLONIX_ADD__ */
+
 /* VRRP configuration */
 typedef enum vrrp_vr_flags
 {
@@ -363,6 +366,22 @@ vrrp_vr_priority (vrrp_vr_t * vr)
 
   return rv;
 }
+
+/* __BEGIN_CYLONIX_ADD__ */
+/*
+ * Manage VR interface data on transition to/from master:
+ *  - flush the l2fib table when it changes from standby to master
+ */
+always_inline void
+vrrp_vr_flush_l2fib (vrrp_vr_t * vr, vrrp_vr_state_t new_state) {
+  l2_input_config_t *l2_input = l2input_intf_config (vr->config.sw_if_index);
+  if (l2_input && l2_input->bridge) {
+    if (new_state == VRRP_VR_STATE_MASTER) {
+      l2fib_del_entry (vr->runtime.mac.bytes, l2_input->bd_index, 0);
+    }
+  }
+}
+/* __END_CYLONIX_ADD__ */
 
 #endif /* __included_vrrp_h__ */
 

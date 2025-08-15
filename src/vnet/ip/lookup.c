@@ -194,6 +194,7 @@ vnet_ip_route_cmd (vlib_main_t * vm,
   fib_prefix_t *prefixs = NULL, pfx;
   clib_error_t *error = NULL;
   f64 count;
+  u32 ttl = ~0;  // The unit is second __CYLONIX_ADD__
   int i;
 
   is_del = 0;
@@ -241,6 +242,7 @@ vnet_ip_route_cmd (vlib_main_t * vm,
 	is_del = 1;
       else if (unformat (line_input, "add"))
 	is_del = 0;
+      else if (unformat (line_input, "ttl %d", &ttl)); /* __CYLONIX_ADD__ */
       else
 	{
 	  error = unformat_parse_error (line_input);
@@ -323,7 +325,7 @@ vnet_ip_route_cmd (vlib_main_t * vm,
 		fib_table_entry_path_remove2 (fib_index,
 					      &rpfx, FIB_SOURCE_CLI, rpaths);
 	      else
-		fib_table_entry_path_add2 (fib_index,
+		fib_table_entry_path_add2 (ttl, fib_index, /* __CYLONIX_MOD__*/
 					   &rpfx,
 					   FIB_SOURCE_CLI,
 					   FIB_ENTRY_FLAG_NONE, rpaths);
@@ -497,7 +499,16 @@ VLIB_CLI_COMMAND (vlib_cli_show_ip6_command, static) = {
 /* *INDENT-OFF* */
 VLIB_CLI_COMMAND (ip_route_command, static) = {
   .path = "ip route",
-  .short_help = "ip route [add|del] [count <n>] <dst-ip-addr>/<width> [table <table-id>] via [next-hop-address] [next-hop-interface] [next-hop-table <value>] [weight <value>] [preference <value>] [udp-encap-id <value>] [ip4-lookup-in-table <value>] [ip6-lookup-in-table <value>] [mpls-lookup-in-table <value>] [resolve-via-host] [resolve-via-connected] [rx-ip4 <interface>] [out-labels <value value value>]",
+   /* __BEGIN_CYLONIX_MOD__ */
+  .short_help = "ip route [add|del] [count <n>] [ttl <seconds>] "
+                "<dst-ip-addr>/<width> [table <table-id>] via [next-hop-address] "
+                "[next-hop-interface] [next-hop-table <value>] [weight <value>] "
+                "[preference <value>] [udp-encap-id <value>] "
+                "[ip4-lookup-in-table <value>] [ip6-lookup-in-table <value>] "
+                "[mpls-lookup-in-table <value>] [resolve-via-host] "
+                "[resolve-via-connected] [rx-ip4 <interface>] "
+                "[out-labels <value value value>]",
+   /* __END_CYLONIX_MOD__ */
   .function = vnet_ip_route_cmd,
   .is_mp_safe = 1,
 };

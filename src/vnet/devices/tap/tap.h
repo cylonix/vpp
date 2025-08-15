@@ -108,7 +108,9 @@ int
 tap_csum_offload_enable_disable (vlib_main_t * vm, u32 sw_if_index,
 				 int enable_disable);
 int tap_dump_ifs (tap_interface_details_t ** out_tapids);
-
+#ifdef CYLONIX_FEATURE
+u32 tap_lookup_sw_if_index_from_tap_if_index (u32 tap_if_index);
+#endif
 #endif /* _VNET_DEVICES_VIRTIO_TAP_H_ */
 
 /*

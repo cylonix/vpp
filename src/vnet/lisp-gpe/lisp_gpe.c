@@ -448,7 +448,8 @@ gpe_update_native_fwd_path (u8 ip_version)
   {
     lfe = pool_elt_at_index (lgm->lisp_fwd_entry_pool, lfei[0]);
     ip_prefix_to_fib_prefix (&lfe->key->rmt.ippref, &fib_prefix);
-    fib_table_entry_update (lfe->eid_fib_index, &fib_prefix, FIB_SOURCE_LISP,
+    fib_table_entry_update (~0, lfe->eid_fib_index, &fib_prefix, /* __CYLONIX_MOD__ */
+			    FIB_SOURCE_LISP,
 			    FIB_ENTRY_FLAG_NONE,
 			    lgm->native_fwd_rpath[ip_version]);
   }

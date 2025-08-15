@@ -275,9 +275,9 @@ vxlan_encap_inline (vlib_main_t * vm,
 
 	  /* Fix UDP length  and set source port */
 	  udp0->length = payload_l0;
-	  udp0->src_port = flow_hash0;
+	  udp0->src_port = clib_host_to_net_u16(UDP_DST_PORT_vxlan); /* __CYLONIX_MOD__ */
 	  udp1->length = payload_l1;
-	  udp1->src_port = flow_hash1;
+	  udp1->src_port = clib_host_to_net_u16(UDP_DST_PORT_vxlan); /* __CYLONIX_MOD__ */
 
 	  if (csum_offload)
 	    {
@@ -452,7 +452,7 @@ vxlan_encap_inline (vlib_main_t * vm,
 
 	  /* Fix UDP length  and set source port */
 	  udp0->length = payload_l0;
-	  udp0->src_port = flow_hash0;
+	  udp0->src_port = clib_host_to_net_u16(UDP_DST_PORT_vxlan); /* __CYLONIX_MOD__ */
 
 	  if (csum_offload)
 	    {

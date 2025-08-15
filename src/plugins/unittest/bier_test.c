@@ -406,7 +406,7 @@ bier_test_mpls_spf (void)
     };
     vec_add1(out_lbl_99, fml_99);
 
-    fei = fib_table_entry_update_one_path(0,
+    fei = fib_table_entry_update_one_path(~0, 0, /* __CYLONIX_MOD__ */
                                           &pfx_1_1_1_1_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,

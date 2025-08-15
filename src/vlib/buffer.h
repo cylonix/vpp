@@ -98,6 +98,19 @@ enum
 #define VLIB_BUFFER_FLAG_USER(n) (1 << LOG2_VLIB_BUFFER_FLAG_USER(n))
 #define VLIB_BUFFER_FLAGS_ALL (0x0f)
 
+/* __BEGIN_CYLONIX_MOD__ */
+#ifdef CYLONIX_FEATURE
+#define VLIB_BUFFER_FLAGS_FROM_VXLAN  VLIB_BUFFER_FLAG_USER(5)
+#define SET_VLIB_BUFFER_FLAGS_FROM_VXLAN(b) \
+  do { (b)->flags = (((b)->flags) | VLIB_BUFFER_FLAGS_FROM_VXLAN); } while(0)
+#define IS_VLIB_BUFFER_FLAGS_FROM_VXLAN(b) (((b)->flags) & VLIB_BUFFER_FLAGS_FROM_VXLAN)
+// The offset must be less than 256.
+#define SET_VLIB_BUFFER_FROM_VXLAN_OFFSET(b, offset) \
+  do { (b)->pre_data[0] = offset; } while(0)
+#define GET_VLIB_BUFFER_FROM_VXLAN_OFFSET(b) ((b)->pre_data[0])
+#endif
+/* __END_CYLONIX_MOD__ */
+
 /** VLIB buffer representation. */
 typedef union
 {

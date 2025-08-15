@@ -875,7 +875,7 @@ fib_test_v4 (void)
         },
     };
 
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -903,7 +903,7 @@ fib_test_v4 (void)
              "attached interface adj is receive ok");
 
     local_pfx.fp_len = 32;
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -1071,7 +1071,7 @@ fib_test_v4 (void)
      * Add a route via an incomplete ADJ. then complete the ADJ
      * Expect the route LB is updated to use complete adj type.
      */
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_11_11_11_11_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_ATTACHED,
@@ -1711,7 +1711,7 @@ fib_test_v4 (void)
             .adj = ai_12_12_12_12,
         },
     };
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_6_6_6_6_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -2868,7 +2868,7 @@ fib_test_v4 (void)
      * break the loop by giving 5.5.5.5/32 a new set of paths
      * expect all to forward via this new path.
      */
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_5_5_5_5_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -2910,7 +2910,7 @@ fib_test_v4 (void)
      * revert back to the loop. so we can remove the prefixes with
      * the loop intact
      */
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_5_5_5_5_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -3596,7 +3596,7 @@ fib_test_v4 (void)
         vec_add1(r_paths, r_path);
     }
 
-    fib_table_entry_update(fib_index,
+    fib_table_entry_update(~0,fib_index,
                            &pfx_4_4_4_4_s_32,
                            FIB_SOURCE_API,
                            FIB_ENTRY_FLAG_NONE,
@@ -4475,7 +4475,7 @@ fib_test_v6 (void)
         }
     };
 
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -4505,7 +4505,7 @@ fib_test_v6 (void)
              "attached-route; fwd and non-fwd tables match");
 
     local_pfx.fp_len = 128;
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -4952,7 +4952,7 @@ fib_test_v6 (void)
             },
         }
     };
-    fib_table_entry_update_one_path(fib_index, &connected_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &connected_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -4971,7 +4971,7 @@ fib_test_v6 (void)
              "2001:0:0:2/64 not resolves via drop");
 
     connected_pfx.fp_len = 128;
-    fib_table_entry_update_one_path(fib_index, &connected_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &connected_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -5301,7 +5301,7 @@ fib_test_ae (void)
 
     dpo_drop = drop_dpo_get(DPO_PROTO_IP4);
 
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -5317,7 +5317,7 @@ fib_test_ae (void)
              "attached interface route present");
 
     local_pfx.fp_len = 32;
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -5375,7 +5375,7 @@ fib_test_ae (void)
      * Add an attached route in the import FIB
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(import_fib_index1,
+    fib_table_entry_update_one_path(~0, import_fib_index1,
                                     &local_pfx,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -5452,7 +5452,7 @@ fib_test_ae (void)
      * Add an attached route in the import FIB
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(import_fib_index2,
+    fib_table_entry_update_one_path(~0, import_fib_index2,
                                     &local_pfx,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -5561,7 +5561,7 @@ fib_test_ae (void)
      * entries to be removed
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(import_fib_index1,
+    fib_table_entry_update_one_path(~0, import_fib_index1,
                                     &local_pfx,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -5584,7 +5584,7 @@ fib_test_ae (void)
      * modify it back to attached. expect the adj-fibs back
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(import_fib_index1,
+    fib_table_entry_update_one_path(~0, import_fib_index1,
                                     &local_pfx,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -5616,7 +5616,7 @@ fib_test_ae (void)
         },
     };
 
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_10_0_0_0_s_8,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -5672,7 +5672,7 @@ fib_test_ae (void)
      * No adj-fibs in export nor import tables
      */
     local_pfx.fp_len = 24;
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &local_pfx,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -5708,7 +5708,7 @@ fib_test_ae (void)
      * modify the export prefix so it is attached. expect all covereds to return
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &local_pfx,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -5749,7 +5749,7 @@ fib_test_ae (void)
      * modify the export prefix so connected. no change.
      */
     local_pfx.fp_len = 24;
-    fib_table_entry_update_one_path(fib_index, &local_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -5981,7 +5981,7 @@ fib_test_pref (void)
 
     fib_node_index_t fei;
 
-    fei = fib_table_entry_path_add2(0,
+    fei = fib_table_entry_path_add2(~0,0,
                                     &pfx_1_1_1_1_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -6076,7 +6076,7 @@ fib_test_pref (void)
             },
         },
     };
-    fei = fib_table_entry_path_add2(0,
+    fei = fib_table_entry_path_add2(~0,0,
                                     &pfx_1_1_1_2_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -6085,7 +6085,7 @@ fib_test_pref (void)
     fib_entry_contribute_forwarding(fei,
                                     FIB_FORW_CHAIN_TYPE_UNICAST_IP4,
                                     &ip_1_1_1_2);
-    fei = fib_table_entry_path_add2(0,
+    fei = fib_table_entry_path_add2(~0,0,
                                     &pfx_1_1_1_3_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -6159,7 +6159,7 @@ fib_test_pref (void)
         pfx_r[n_pfxs].fp_addr.ip4.as_u32 =
             clib_host_to_net_u32(0x02000000 + n_pfxs);
 
-        fei = fib_table_entry_path_add2(0,
+        fei = fib_table_entry_path_add2(~0,0,
                                         &pfx_r[n_pfxs],
                                         FIB_SOURCE_API,
                                         FIB_ENTRY_FLAG_NONE,
@@ -6206,12 +6206,12 @@ fib_test_pref (void)
         /*
          * add back paths for next iteration
          */
-        fei = fib_table_entry_update(0,
+        fei = fib_table_entry_update(~0,0,
                                      &pfx_1_1_1_2_s_32,
                                      FIB_SOURCE_API,
                                      FIB_ENTRY_FLAG_NONE,
                                      nr_paths);
-        fei = fib_table_entry_update(0,
+        fei = fib_table_entry_update(~0,0,
                                      &pfx_1_1_1_1_s_32,
                                      FIB_SOURCE_API,
                                      FIB_ENTRY_FLAG_NONE,
@@ -6314,7 +6314,7 @@ fib_test_label (void)
     vec_validate(im->fib_index_by_sw_if_index, tm->hw[0]->sw_if_index);
     im->fib_index_by_sw_if_index[tm->hw[0]->sw_if_index] = fib_index;
 
-    fib_table_entry_update_one_path(fib_index, &local0_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local0_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -6330,7 +6330,7 @@ fib_test_label (void)
              "attached interface route present");
 
     local0_pfx.fp_len = 32;
-    fib_table_entry_update_one_path(fib_index, &local0_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local0_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -6360,7 +6360,7 @@ fib_test_label (void)
     vec_validate(im->fib_index_by_sw_if_index, tm->hw[1]->sw_if_index);
     im->fib_index_by_sw_if_index[tm->hw[1]->sw_if_index] = fib_index;
 
-    fib_table_entry_update_one_path(fib_index, &local1_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local1_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -6376,7 +6376,7 @@ fib_test_label (void)
              "attached interface route present");
 
     local1_pfx.fp_len = 32;
-    fib_table_entry_update_one_path(fib_index, &local1_pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &local1_pfx,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -6460,7 +6460,7 @@ fib_test_label (void)
     };
     vec_add1(l99, fml99);
 
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_1_1_1_1_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -6676,7 +6676,7 @@ fib_test_label (void)
     };
     vec_add1(l1600, fml1600);
 
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_2_2_2_2_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -7076,7 +7076,7 @@ fib_test_label (void)
     };
     vec_add1(l101, fml101);
 
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_1_1_1_2_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -7148,7 +7148,7 @@ fib_test_label (void)
     l_imp_null = NULL;
     vec_add1(l_imp_null, fml_imp_null);
 
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_1_1_1_2_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -7181,7 +7181,7 @@ fib_test_label (void)
      * update the via-entry so it no longer has labelled paths.
      * the LB for the recursive should exclue this via form its LB
      */
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_1_1_1_2_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -7223,7 +7223,7 @@ fib_test_label (void)
     };
     dpo_id_t ip_1_1_1_1 = DPO_INVALID;
 
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_2_2_2_3_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -7267,7 +7267,7 @@ fib_test_label (void)
         },
     };
 
-    fib_table_entry_update_one_path(fib_index,
+    fib_table_entry_update_one_path(~0, fib_index,
                                     &pfx_2_2_2_4_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -7317,7 +7317,7 @@ fib_test_label (void)
 	label_stack[ii].fml_value = ii + 200;
     }
 
-    fei = fib_table_entry_update_one_path(fib_index,
+    fei = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_2_2_5_5_s_32,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -7927,7 +7927,7 @@ fib_test_bfd (void)
         .fp_addr = nh_10_10_10_10,
     };
 
-    fib_table_entry_update_one_path(0, &pfx_10_10_10_10_s_24,
+    fib_table_entry_update_one_path(~0, 0, &pfx_10_10_10_10_s_24,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_ATTACHED),
@@ -7944,7 +7944,7 @@ fib_test_bfd (void)
         .fp_proto = FIB_PROTOCOL_IP4,
         .fp_addr = nh_10_10_10_10,
     };
-    fib_table_entry_update_one_path(0, &pfx_10_10_10_10_s_32,
+    fib_table_entry_update_one_path(~0, 0, &pfx_10_10_10_10_s_32,
                                     FIB_SOURCE_INTERFACE,
                                     (FIB_ENTRY_FLAG_CONNECTED |
                                      FIB_ENTRY_FLAG_LOCAL),
@@ -8678,7 +8678,7 @@ lfib_test (void)
         vec_add1(l200, fml);
     };
 
-    lfe = fib_table_entry_update_one_path(fib_index,
+    lfe = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_1200,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -8719,7 +8719,7 @@ lfib_test (void)
     };
     vec_add1(rpaths, rpath);
 
-    fib_table_entry_path_add2(fib_index,
+    fib_table_entry_path_add2(~0,fib_index,
                               &pfx_2_2_2_3_s_32,
                               FIB_SOURCE_API,
                               FIB_ENTRY_FLAG_NONE,
@@ -8741,7 +8741,7 @@ lfib_test (void)
     vec_add1(l999, fml_999);
     rpaths[0].frp_label_stack = l999,
 
-        fib_table_entry_path_add2(fib_index,
+        fib_table_entry_path_add2(~0,fib_index,
                                   &pfx_2_2_2_4_s_32,
                                   FIB_SOURCE_API,
                                   FIB_ENTRY_FLAG_NONE,
@@ -8806,7 +8806,7 @@ lfib_test (void)
     };
 
     rpaths[0].frp_label_stack = NULL;
-    lfe = fib_table_entry_path_add2(fib_index,
+    lfe = fib_table_entry_path_add2(~0,fib_index,
                                     &pfx_2_2_2_4_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -8862,7 +8862,7 @@ lfib_test (void)
         },
     };
 
-    lfe = fib_table_entry_update_one_path(fib_index,
+    lfe = fib_table_entry_update_one_path(~0, fib_index,
                                           &pfx_2500,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_NONE,
@@ -8909,7 +8909,7 @@ lfib_test (void)
     };
     vec_add1(l3300, fml_3300);
 
-    lfe = fib_table_entry_update_one_path(lfib_index,
+    lfe = fib_table_entry_update_one_path(~0, lfib_index,
                                           &pfx_3500,
                                           FIB_SOURCE_API,
                                           FIB_ENTRY_FLAG_MULTICAST,
@@ -9090,7 +9090,7 @@ fib_test_inherit (void)
         .fp_proto = FIB_PROTOCOL_IP4,
         .fp_addr = nh_10_10_10_16,
     };
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_16_s_28,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9161,7 +9161,7 @@ fib_test_inherit (void)
         .fp_proto = FIB_PROTOCOL_IP4,
         .fp_addr = nh_10_10_10_0,
     };
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_0_s_24,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9270,7 +9270,7 @@ fib_test_inherit (void)
         },
     };
 
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_0_s_24,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9317,7 +9317,7 @@ fib_test_inherit (void)
      * add the source that replaces inherited state.
      * inheriting source is not the best, so it doesn't push state.
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_0_s_24,
                                     hi_src,
                                     FIB_ENTRY_FLAG_NONE,
@@ -9399,7 +9399,7 @@ fib_test_inherit (void)
      * source a covered entry in the sub-tree with the same inherting source
      *  - expect that it now owns the sub-tree and thus over-rides its cover
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_16_s_28,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9490,7 +9490,7 @@ fib_test_inherit (void)
     /*
      * modify the /24. expect the new forwarding to be pushed down
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_0_s_24,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9544,7 +9544,7 @@ fib_test_inherit (void)
         .fp_proto = FIB_PROTOCOL_IP4,
         .fp_addr = nh_10_10_0_0,
     };
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_0_0_s_16,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9600,7 +9600,7 @@ fib_test_inherit (void)
         .fp_addr = nh_11_11_11_11,
     };
 
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_11_11_11_11_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -9704,7 +9704,7 @@ fib_test_inherit (void)
              "%U via drop",
              format_fib_prefix,&pfx_11_11_11_11_s_32);
 
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_11_11_11_11_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -9732,7 +9732,7 @@ fib_test_inherit (void)
         .fp_proto = FIB_PROTOCOL_IP4,
         .fp_addr = nh_11_11_11_0,
     };
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_11_11_11_0_s_24,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -9809,7 +9809,7 @@ fib_test_inherit (void)
     /*
      * update a source to/from interpose.
      */
-    /* fib_table_entry_update_one_path(0, */
+    /* fib_table_entry_update_one_path(~0, 0, */
     /*                                 &pfx_11_11_11_0_s_24, */
     /*                              FIB_SOURCE_API, */
     /*                              FIB_ENTRY_FLAG_NONE, */
@@ -9839,7 +9839,7 @@ fib_test_inherit (void)
     /*          "Interposer %d locks", */
     /*          mpls_label_dpo_get(interposer.dpoi_index)->mld_locks); */
 
-    /* fib_table_entry_update_one_path(0, */
+    /* fib_table_entry_update_one_path(~0, 0, */
     /*                                 &pfx_11_11_11_11_s_32, */
     /*                              FIB_SOURCE_API, */
     /*                              FIB_ENTRY_FLAG_NONE, */
@@ -9882,7 +9882,7 @@ fib_test_inherit (void)
      * Add/remove an interposer source from the top of the subtrie. The
      * interposer source is not inherited.
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_0_s_24,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -9956,7 +9956,7 @@ fib_test_inherit (void)
              "%U via drop",
              format_fib_prefix,&pfx_10_10_10_21_s_32);
 
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_10_10_10_21_s_32,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_NONE,
@@ -10101,7 +10101,7 @@ fib_test_inherit (void)
     /*
      * /96 has inherited forwarding pushed down to its covered /128
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_2001_1_s_96,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,
@@ -10135,7 +10135,7 @@ fib_test_inherit (void)
      * /64 has inherited forwarding pushed down to all, but the /96
      * and its sub-tree remain unaffected.
      */
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     &pfx_2001_s_64,
                                     FIB_SOURCE_API,
                                     FIB_ENTRY_FLAG_COVERED_INHERIT,

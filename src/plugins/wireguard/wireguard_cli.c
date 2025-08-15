@@ -349,6 +349,29 @@ VLIB_CLI_COMMAND (wg_show_itfs_command, static) =
 };
 /* *INDENT-ON* */
 
+/* __BEGIN_CYLONIX_ADD__ */
+static clib_error_t *
+wireguard_config (vlib_main_t * vm, unformat_input_t * input)
+{
+  wg_main_t *wmp = &wg_main;
+
+  while (unformat_check_input (input) != UNFORMAT_END_OF_INPUT)
+    {
+      if (unformat (input, "enable-nat-traversal"))
+      {
+        wmp->nat_traversal = true;
+      }
+      else
+      {
+        return clib_error_return (0, "unknown input '%U'",
+            format_unformat_error, input);
+      }
+    }
+  return 0;
+}
+
+VLIB_CONFIG_FUNCTION (wireguard_config, "wg");
+/* __END_CYLONIX_ADD__ */
 /*
  * fd.io coding-style-patch-verification: ON
  *

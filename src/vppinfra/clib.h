@@ -59,6 +59,16 @@
 #define CLIB_DEBUG 0
 #endif
 
+/*
+ * CYLONIX_DEBUG: if defined, enable cylonix_log() to log to /tmp/vpp_debug.log
+ */
+#ifndef CYLONIX
+#define CYLONIX
+#define CYLONIX_DEBUG
+#define CYLONIX_FEATURE
+#define CYLONIX_FIX
+#endif /* #ifndef CYLONIX  */
+
 #ifndef NULL
 #define NULL ((void *) 0)
 #endif

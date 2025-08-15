@@ -344,7 +344,7 @@ vnet_mpls_local_label (vlib_main_t * vm,
       {
           fib_node_index_t lfe;
 
-          lfe = fib_table_entry_path_add2(fib_index,
+          lfe = fib_table_entry_path_add2(~0, fib_index, /* __CYLONIX_MOD__ */
                                           &pfx,
                                           FIB_SOURCE_CLI,
                                           FIB_ENTRY_FLAG_NONE,

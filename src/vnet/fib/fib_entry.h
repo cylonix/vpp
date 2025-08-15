@@ -348,6 +348,13 @@ typedef struct fib_entry_t_ {
     u32 fe_sibling;
 
     /**
+     * __BEGIN_CYLONIX_ADD__
+     * TTL for a fib entry.
+     */
+    f64 ttl;
+    /* __END_CYLONIX_ADD */
+
+    /**
      * A vector of delegate indices.
      */
     index_t *fe_delegates;
@@ -369,17 +376,20 @@ extern fib_node_index_t fib_entry_create_special(u32 fib_index,
 						 fib_entry_flag_t flags,
 						 const dpo_id_t *dpo);
 
-extern fib_node_index_t fib_entry_create (u32 fib_index,
+extern fib_node_index_t fib_entry_create (u32 ttl, /* __CYLONIX_MOD__ */
+					  u32 fib_index, /* __CYLONIX_MOD__ */
 					  const fib_prefix_t *prefix,
 					  fib_source_t source,
 					  fib_entry_flag_t flags,
 					  const fib_route_path_t *paths);
-extern void fib_entry_update (fib_node_index_t fib_entry_index,
+extern void fib_entry_update (u32 ttl, /* __CYLONIX_MOD__ */
+			      fib_node_index_t fib_entry_index, /* __CYLONIX_MOD__ */
 			      fib_source_t source,
 			      fib_entry_flag_t flags,
 			      const fib_route_path_t *paths);
 
-extern void fib_entry_path_add(fib_node_index_t fib_entry_index,
+extern void fib_entry_path_add(u32 ttl, /* __CYLONIX_MOD__ */
+			       fib_node_index_t fib_entry_index, /* __CYLONIX_MOD__ */
 			       fib_source_t source,
 			       fib_entry_flag_t flags,
 			       const fib_route_path_t *rpaths);

@@ -1245,6 +1245,7 @@ vxlan_init (vlib_main_t * vm)
 
   fib_node_register_type (FIB_NODE_TYPE_VXLAN_TUNNEL, &vxlan_vft);
 
+  vxm->log = vlib_log_register_class ("vxlan", 0); /* __CYLONIX_ADD__ */
   return 0;
 }
 

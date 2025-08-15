@@ -373,7 +373,7 @@ extern fib_node_index_t fib_table_entry_path_add(u32 fib_index,
  * @return
  *  the index of the fib_entry_t that is created (or existed already).
  */
-extern fib_node_index_t fib_table_entry_path_add2(u32 fib_index,
+extern fib_node_index_t fib_table_entry_path_add2(u32 ttl, u32 fib_index,
 						  const fib_prefix_t *prefix,
 						  fib_source_t source,
 						  fib_entry_flag_t flags,
@@ -470,7 +470,7 @@ extern void fib_table_entry_path_remove2(u32 fib_index,
  * @return
  *  the index of the fib_entry_t that is created (or existed already).
  */
-extern fib_node_index_t fib_table_entry_update(u32 fib_index,
+extern fib_node_index_t fib_table_entry_update(u32 ttl, u32 fib_index,
 					       const fib_prefix_t *prefix,
 					       fib_source_t source,
 					       fib_entry_flag_t flags,
@@ -520,7 +520,7 @@ extern fib_node_index_t fib_table_entry_update(u32 fib_index,
  * @return
  *  the index of the fib_entry_t that is created (or existed already).
  */
-extern fib_node_index_t fib_table_entry_update_one_path(u32 fib_index,
+extern fib_node_index_t fib_table_entry_update_one_path(u32 ttl, u32 fib_index,
 							const fib_prefix_t *prefix,
 							fib_source_t source,
 							fib_entry_flag_t flags,

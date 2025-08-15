@@ -192,7 +192,7 @@ mpls_route_add_del_t_handler (vnet_main_t * vnm,
 	goto out;
     }
 
-  rv = fib_api_route_add_del (mp->mr_is_add,
+  rv = fib_api_route_add_del (~0, mp->mr_is_add, /* __CYLONIX_MOD__ */
 			      mp->mr_is_multipath,
 			      fib_index,
 			      &pfx,

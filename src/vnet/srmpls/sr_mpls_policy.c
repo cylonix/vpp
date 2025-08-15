@@ -118,7 +118,7 @@ create_sl (mpls_sr_policy_t * sr_policy, mpls_label_t * sl, u32 weight)
     };
     /* *INDENT-ON* */
 
-    fib_table_entry_path_add2 (0,
+    fib_table_entry_path_add2 (~0,0,
 			       &pfx,
 			       FIB_SOURCE_SR,
 			       (sr_policy->type == SR_POLICY_TYPE_DEFAULT ?
@@ -444,7 +444,7 @@ sr_mpls_policy_mod (mpls_label_t bsid, u8 operation,
 			};
 			/* *INDENT-ON* */
 
-	fib_table_entry_path_add2 (0,
+	fib_table_entry_path_add2 (~0, 0, /* __CYLONIX_MOD__ */
 				   &pfx,
 				   FIB_SOURCE_SR,
 				   (sr_policy->type ==
@@ -790,13 +790,13 @@ sr_mpls_policy_assign_endpoint_color (mpls_label_t bsid,
       vec_add1 (paths, path);
 
       pfx.fp_label = label;
-      fib_table_entry_update (sm->fib_table_EC,
+      fib_table_entry_update (~0, sm->fib_table_EC, /* __CYLONIX_MOD__ */
 			      &pfx,
 			      FIB_SOURCE_SR,
 			      FIB_ENTRY_FLAG_LOOSE_URPF_EXEMPT, paths);
 
       pfx.fp_label = any_label;
-      fib_table_entry_update (sm->fib_table_EC,
+      fib_table_entry_update (~0, sm->fib_table_EC, /* __CYLONIX_MOD__ */
 			      &pfx,
 			      FIB_SOURCE_SR,
 			      FIB_ENTRY_FLAG_LOOSE_URPF_EXEMPT, paths);
@@ -813,13 +813,13 @@ sr_mpls_policy_assign_endpoint_color (mpls_label_t bsid,
       vec_add1 (paths, path);
 
       pfx.fp_label = label;
-      fib_table_entry_update (sm->fib_table_EC,
+      fib_table_entry_update (~0, sm->fib_table_EC, /* __CYLONIX_MOD__ */
 			      &pfx,
 			      FIB_SOURCE_SR,
 			      FIB_ENTRY_FLAG_LOOSE_URPF_EXEMPT, paths);
 
       pfx.fp_label = any_label;
-      fib_table_entry_update (sm->fib_table_EC,
+      fib_table_entry_update (~0, sm->fib_table_EC, /* __CYLONIX_MOD__ */
 			      &pfx,
 			      FIB_SOURCE_SR,
 			      FIB_ENTRY_FLAG_LOOSE_URPF_EXEMPT, paths);

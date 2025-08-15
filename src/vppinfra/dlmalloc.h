@@ -1464,7 +1464,7 @@ DLMALLOC_EXPORT void mheap_get_trace (uword offset, uword size);
 DLMALLOC_EXPORT void mheap_put_trace (uword offset, uword size);
 DLMALLOC_EXPORT int mspace_enable_disable_trace (mspace msp, int enable);
 DLMALLOC_EXPORT int mspace_is_traced (mspace msp);
-
+DLMALLOC_EXPORT int mspace_is_locked (mspace msp); /* __CYLONIX_ADD__ */
 #endif /* MSPACES */
 
 #ifdef __cplusplus

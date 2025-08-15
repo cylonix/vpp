@@ -122,7 +122,7 @@ gbp_subnet_transport_add (gbp_subnet_t * gs)
   if (~0 == grd->grd_uu_sw_if_index[fproto])
     return (VNET_API_ERROR_INVALID_SW_IF_INDEX);
 
-  gs->gs_fei = fib_table_entry_update_one_path (gs->gs_key->gsk_fib_index,
+  gs->gs_fei = fib_table_entry_update_one_path (~0, gs->gs_key->gsk_fib_index, /* __CYLONIX_MOD__ */
 						&gs->gs_key->gsk_pfx,
 						gbp_fib_source,
 						FIB_ENTRY_FLAG_NONE,

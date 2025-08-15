@@ -135,12 +135,18 @@ format_fib_entry (u8 * s, va_list * args)
     fib_node_index_t fei;
     fib_source_t source;
     int level;
+    vlib_main_t *vm= vlib_get_main(); /* __CYLONIX_ADD__ */
 
     fei = va_arg (*args, fib_node_index_t);
     level = va_arg (*args, int);
     fib_entry = fib_entry_get(fei);
 
     s = format (s, "%U", format_fib_prefix, &fib_entry->fe_prefix);
+    /* __BEGIN_CYLONIX_ADD__ */
+    if (fib_entry->ttl > 0) {
+        s = format (s, " TTL: %f seconds", fib_entry->ttl - vlib_time_now(vm));
+    }
+    /* __END_CYLONIX_ADD__ */
 
     if (level >= FIB_ENTRY_FORMAT_DETAIL)
     {
@@ -592,8 +598,20 @@ fib_entry_child_remove (fib_node_index_t fib_entry_index,
     }
 }
 
+/* __BEGIN_CYLONIX_ADD__ */
+static f64
+fib_entry_u32_ttl_to_f64 (u32 ttl)
+{
+    if (ttl == ~0) {
+       return -1; /*negtive means no limit */
+    }
+    return vlib_time_now(vlib_get_main()) + (f64)ttl;
+}
+/* __END_CYLONIX_ADD__ */
+
 static fib_entry_t *
-fib_entry_alloc (u32 fib_index,
+fib_entry_alloc (u32 ttl, /* __CYLONIX_MOD__ */
+         u32 fib_index, /* __CYLONIX_MOD__ */
 		 const fib_prefix_t *prefix,
 		 fib_node_index_t *fib_entry_index)
 {
@@ -607,6 +625,7 @@ fib_entry_alloc (u32 fib_index,
 		  FIB_NODE_TYPE_ENTRY);
 
     fib_entry->fe_fib_index = fib_index;
+    fib_entry->ttl = fib_entry_u32_ttl_to_f64(ttl);
 
     /*
      * the one time we need to update the const prefix is when
@@ -714,7 +733,8 @@ fib_entry_post_install_actions (fib_entry_t *fib_entry,
 }
 
 fib_node_index_t
-fib_entry_create (u32 fib_index,
+fib_entry_create (u32 ttl, /* __CYLONIX_MOD__ */
+          u32 fib_index, /* __CYLONIX_MOD__ */
 		  const fib_prefix_t *prefix,
 		  fib_source_t source,
 		  fib_entry_flag_t flags,
@@ -725,7 +745,7 @@ fib_entry_create (u32 fib_index,
 
     ASSERT(0 < vec_len(paths));
 
-    fib_entry = fib_entry_alloc(fib_index, prefix, &fib_entry_index);
+    fib_entry = fib_entry_alloc(ttl, fib_index, prefix, &fib_entry_index); /* __CYLONIX_MOD__ */
 
     /*
      * since this is a new entry create, we don't need to check for winning
@@ -766,7 +786,7 @@ fib_entry_create_special (u32 fib_index,
     /*
      * create and initialize the new enty
      */
-    fib_entry = fib_entry_alloc(fib_index, prefix, &fib_entry_index);
+    fib_entry = fib_entry_alloc(~0, fib_index, prefix, &fib_entry_index); /* __CYLONIX_MOD__ */
 
     /*
      * create the path-list
@@ -908,7 +928,8 @@ fib_entry_special_update (fib_node_index_t fib_entry_index,
 
 
 void
-fib_entry_path_add (fib_node_index_t fib_entry_index,
+fib_entry_path_add (u32 ttl, /* __CYLONIX_MOD__ */
+            fib_node_index_t fib_entry_index, /* __CYLONIX_MOD__ */
 		    fib_source_t source,
 		    fib_entry_flag_t flags,
 		    const fib_route_path_t *rpaths)
@@ -924,6 +945,7 @@ fib_entry_path_add (fib_node_index_t fib_entry_index,
     best_source = fib_entry_src_get_source(bsrc);
     
     fib_entry = fib_entry_src_action_path_add(fib_entry, source, flags, rpaths);
+    fib_entry->ttl = fib_entry_u32_ttl_to_f64(ttl); /* __CYLONIX_MOD__ */
 
     fib_entry_source_change(fib_entry, best_source, source);
 
@@ -1225,7 +1247,8 @@ fib_entry_delete (fib_node_index_t fib_entry_index,
  * The source has provided a new set of paths that will replace the old.
  */
 void
-fib_entry_update (fib_node_index_t fib_entry_index,
+fib_entry_update (u32 ttl, /* __CYLONIX_MOD__ */
+          fib_node_index_t fib_entry_index, /* __CYLONIX_MOD__ */
 		  fib_source_t source,
 		  fib_entry_flag_t flags,
 		  const fib_route_path_t *paths)

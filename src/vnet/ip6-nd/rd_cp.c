@@ -137,7 +137,7 @@ add_default_route (vlib_main_t * vm, u32 sw_if_index,
     ip46_address_t nh = {
       .ip6 = default_route->router_address,
     };
-    fib_table_entry_update_one_path (fib_index, &pfx,
+    fib_table_entry_update_one_path(~0, fib_index, &pfx,
 				     FIB_SOURCE_API,
 				     FIB_ENTRY_FLAG_NONE,
 				     DPO_PROTO_IP6,

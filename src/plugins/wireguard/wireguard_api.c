@@ -235,6 +235,7 @@ send_wg_peers_details (index_t peeri, void *data)
     ip_prefix_encode (&peer->allowed_ips[ii].prefix,
 		      &rmp->peer.allowed_ips[ii]);
 
+  rmp->peer.peer_index = htonl(peeri); /* __CYLONIX_ADD__ */
   rmp->context = ctx->context;
 
   vl_api_send_msg (ctx->reg, (u8 *) rmp);

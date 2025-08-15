@@ -197,7 +197,7 @@ icmp_in2out_ed_slow_path (snat_main_t * sm, vlib_buffer_t * b0,
 }
 
 static int
-nat_ed_alloc_addr_and_port (snat_main_t * sm, u32 rx_fib_index,
+nat_ed_alloc_addr_and_port (snat_main_t * sm, vlib_buffer_t * b, u32 rx_fib_index,
 			    u32 nat_proto, u32 thread_index,
 			    ip4_address_t r_addr, u16 r_port, u8 proto,
 			    u16 port_per_thread, u32 snat_thread_index,
@@ -209,7 +209,7 @@ nat_ed_alloc_addr_and_port (snat_main_t * sm, u32 rx_fib_index,
   int i;
   snat_address_t *a, *ga = 0;
   snat_main_per_thread_data_t *tsm = &sm->per_thread_data[thread_index];
-
+  ip46_address_t ip46; /* __CYLONIX_ADD__ */
   const u16 port_thread_offset = (port_per_thread * snat_thread_index) + 1024;
 
   for (i = 0; i < vec_len (sm->addresses); i++)
@@ -219,7 +219,12 @@ nat_ed_alloc_addr_and_port (snat_main_t * sm, u32 rx_fib_index,
 	{
 #define _(N, j, n, unused)                                                   \
   case NAT_PROTOCOL_##N:                                                     \
-    if (a->fib_index == rx_fib_index)                                        \
+    /* __BEGIN_CYLONIX_MOD__ */                                              \
+    ip46.ip4 = a->addr;                                                      \
+    if ((a->fib_index == rx_fib_index) ||                                    \
+        ip_interface_has_address (vnet_buffer(b)->sw_if_index[VLIB_TX],      \
+                                  &ip46, 1))                                 \
+    /* __END_CYLONIX_MOD__ */                                                \
       {                                                                      \
         /* first try port suggested by caller */                             \
         u16 port = clib_net_to_host_u16 (*outside_port);                     \
@@ -290,7 +295,7 @@ nat_ed_alloc_addr_and_port (snat_main_t * sm, u32 rx_fib_index,
 }
 
 static_always_inline u32
-nat_outside_fib_index_lookup (snat_main_t * sm, ip4_address_t addr)
+nat_outside_fib_index_lookup (snat_main_t * sm, ip4_address_t addr, u32 out_if_index) /* __CYLONIX_MOD__ */
 {
   fib_node_index_t fei = FIB_NODE_INDEX_INVALID;
   nat_outside_fib_t *outside_fib;
@@ -307,7 +312,7 @@ nat_outside_fib_index_lookup (snat_main_t * sm, ip4_address_t addr)
       fei = fib_table_lookup (outside_fib->fib_index, &pfx);
       if (FIB_NODE_INDEX_INVALID != fei)
         {
-          if (fib_entry_get_resolving_interface (fei) != ~0)
+          if (fib_entry_get_resolving_interface (fei) == out_if_index) /* __CYLONIX_MOD__ */
             {
               return outside_fib->fib_index;
             }
@@ -367,6 +372,7 @@ slow_path_ed (snat_main_t * sm,
   ip4_address_t sm_addr;
   u16 sm_port;
   u32 sm_fib_index;
+  u32 out_if_index; /* __CYLONIX_ADD__ */
   /* First try to match static mapping by local address and port */
   if (snat_static_mapping_match
       (sm, l_addr, l_port, rx_fib_index, nat_proto, &sm_addr, &sm_port,
@@ -389,13 +395,17 @@ slow_path_ed (snat_main_t * sm,
 	  s->out2in.fib_index = sm->outside_fibs[0].fib_index;
 	  break;
 	default:
-	  s->out2in.fib_index = nat_outside_fib_index_lookup (sm, r_addr);
+	  /* __BEGIN CYLONIX_MOD__ */
+	  /* Get the tx interface to constraint the outside fib index */
+	  out_if_index = vnet_buffer(b)->sw_if_index[VLIB_TX];
+	  s->out2in.fib_index = nat_outside_fib_index_lookup (sm, r_addr, out_if_index);
+	  /* __END CYLONIX_MOD__ */
 	  break;
 	}
 
       /* Try to create dynamic translation */
       outside_port = l_port;	// suggest using local port to allocation function
-      if (nat_ed_alloc_addr_and_port (sm, rx_fib_index, nat_proto,
+      if (nat_ed_alloc_addr_and_port (sm, b, rx_fib_index, nat_proto, /* __CYLONIX_MOD__ */
 				      thread_index, r_addr, r_port, proto,
 				      sm->port_per_thread,
 				      tsm->snat_thread_index, s,
@@ -435,7 +445,8 @@ slow_path_ed (snat_main_t * sm,
 	  s->out2in.fib_index = sm->outside_fibs[0].fib_index;
 	  break;
 	default:
-	  s->out2in.fib_index = nat_outside_fib_index_lookup (sm, r_addr);
+	  out_if_index = vnet_buffer(b)->sw_if_index[VLIB_TX]; /* __CYLONIX_ADD__ */
+	  s->out2in.fib_index = nat_outside_fib_index_lookup (sm, r_addr, out_if_index); /* __CYLONIX_MOD__ */
 	  break;
 	}
 
@@ -777,6 +788,7 @@ nat44_ed_in2out_unknown_proto (snat_main_t * sm,
   u32 outside_fib_index = sm->outside_fib_index;
   int i;
   u8 is_sm = 0;
+  u32 out_if_index; /* __CYLONIX_ADD__ */
 
   switch (vec_len (sm->outside_fibs))
     {
@@ -787,7 +799,8 @@ nat44_ed_in2out_unknown_proto (snat_main_t * sm,
       outside_fib_index = sm->outside_fibs[0].fib_index;
       break;
     default:
-      outside_fib_index = nat_outside_fib_index_lookup (sm, ip->dst_address);
+      out_if_index = vnet_buffer(b)->sw_if_index[VLIB_TX]; /* __CYLONIX_ADD__ */
+      outside_fib_index = nat_outside_fib_index_lookup (sm, ip->dst_address, out_if_index); /* __CYLONIX_MOD__ */
       break;
     }
   old_addr = ip->src_address.as_u32;

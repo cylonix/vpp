@@ -2096,6 +2096,7 @@ static struct dlmallinfo internal_mallinfo(mstate m) {
       msegmentptr s = &m->seg;
       while (s != 0) {
         mchunkptr q = align_as_chunk(s->base);
+        mchunkptr prev; /* __CYLONIX_ADD__ */
         while (segment_holds(s, q) &&
                q != m->top && q->head != FENCEPOST_HEAD) {
           size_t sz = chunksize(q);
@@ -2104,7 +2105,20 @@ static struct dlmallinfo internal_mallinfo(mstate m) {
             mfree += sz;
             ++nfree;
           }
+          prev = q; /* __CYLONIX_ADD__ */
           q = next_chunk(q);
+          /* __BEGIN_CYLONIX_ADD__ */
+          if (prev == q) {
+            /*
+             * OK something is broken here.
+             * We can either panic or let it continue to run by breaking
+             * out of this dead-loop. Breaking out is the safer option.
+             */
+            fprintf(stderr, "internal_mallinfo: "
+                    "detected a dead-loop in the free chunks.\n");
+            break;
+          }
+          /* __END_CYLONIX_ADD__ */
         }
         s = s->next;
       }
@@ -4183,6 +4197,19 @@ int mspace_is_traced (mspace msp)
     return 1;
   return 0;
 }
+
+/* __BEGIN_CYLONIX_ADD__ */
+CLIB_NOSANITIZE_ADDR
+int mspace_is_locked (mspace msp)
+{
+  mstate ms = (mstate)msp;
+  if (use_lock(ms)) {
+    if (*((volatile int *)(&(ms)->mutex)) != 0)
+      return 1;
+  }
+  return 0;
+}
+/* __END_CYLONIX_ADD__ */
 
 CLIB_NOSANITIZE_ADDR
 void* mspace_get_aligned (mspace msp,

@@ -214,6 +214,13 @@ nat_free_session_data (snat_main_t * sm, snat_session_t * s, u32 thread_index,
 	  l_addr = &s->in2out.addr;
 	  r_addr = &s->ext_host_addr;
 	  proto = nat_proto_to_ip_proto (s->nat_proto);
+	  /* __BEGIN CYLONIX_ADD__ */
+	  /*
+	   * nat: set fib index for bypass session
+	   * https://git.fd.io/vpp/commit/?h=stable/2101&id=d3252adce29e45611cbe2a43b2d37758a864a429
+	   */
+	  fib_index = s->in2out.fib_index;
+	  /* __END CYLONIX_ADD__ */
 	  init_ed_k (&ed_kv, *l_addr, l_port, *r_addr, r_port, fib_index,
 		     proto);
 	}
@@ -590,7 +597,7 @@ snat_add_del_addr_to_fib (ip4_address_t * addr, u8 p_len, u32 sw_if_index,
   u32 fib_index = ip4_fib_table_get_index_for_sw_if_index (sw_if_index);
 
   if (is_add)
-    fib_table_entry_update_one_path (fib_index,
+    fib_table_entry_update_one_path (~0, fib_index, /* __CYLONIX_MOD__ */
 				     &prefix,
 				     nat_fib_src_low,
 				     (FIB_ENTRY_FLAG_CONNECTED |
@@ -2731,6 +2738,7 @@ snat_init (vlib_main_t * vm)
 					 FIB_SOURCE_BH_SIMPLE);
 
   test_key_calc_split ();
+  sm->log = vlib_log_register_class ("nat", "log"); /* __CYLONIX_ADD__ */
   return error;
 }
 

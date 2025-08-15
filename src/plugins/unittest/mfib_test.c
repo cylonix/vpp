@@ -372,7 +372,7 @@ mfib_test_i (fib_protocol_t PROTO,
     /* Find or create FIB table 11 */
     fib_index = mfib_table_find_or_create_and_lock(PROTO, 11, MFIB_SOURCE_API);
 
-    fib_table_entry_update_one_path(0,
+    fib_table_entry_update_one_path(~0, 0,
                                     pfx_itf,
 				    FIB_SOURCE_INTERFACE,
 				    (FIB_ENTRY_FLAG_CONNECTED |
@@ -1205,7 +1205,7 @@ mfib_test_i (fib_protocol_t PROTO,
                                      tm->hw[0]->sw_if_index,
                                      1, 0);
 
-    lfei = fib_table_entry_update_one_path(0, // default MPLS Table
+    lfei = fib_table_entry_update_one_path(~0, 0, // default MPLS Table
                                            &pfx_3500,
                                            FIB_SOURCE_API,
                                            FIB_ENTRY_FLAG_MULTICAST,

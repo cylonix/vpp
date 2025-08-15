@@ -453,6 +453,18 @@ create_bypass_for_fwd (snat_main_t * sm, vlib_buffer_t * b, ip4_header_t * ip,
 	pool_elt_at_index (tsm->sessions,
 			   ed_value_get_session_index (&value));
     }
+    /*
+     * __BEGIN_CYLONIX_ADD__
+     * nat: Fix ICMP bypass session creation
+     * https://git.fd.io/vpp/commit/?h=stable/2101&id=238d3844b210ff09d9092dd3f5d78cde8b7de1aa
+     */
+  else if (ip->protocol == IP_PROTOCOL_ICMP &&
+	   icmp_type_is_error_message
+	   (vnet_buffer (b)->ip.reass.icmp_type_or_tcp_flags))
+    {
+      return;
+    }
+    /* __END_CYLONIX_ADD__ */
   else
     {
       u32 proto;
@@ -482,7 +494,13 @@ create_bypass_for_fwd (snat_main_t * sm, vlib_buffer_t * b, ip4_header_t * ip,
 	  s->flags |= SNAT_SESSION_FLAG_UNKNOWN_PROTO;
 	  s->out2in.port = ip->protocol;
 	}
-      s->out2in.fib_index = 0;
+      /*
+       * __BEGIN_CYLONIX_MOD__
+       * nat: set fib index for bypass session
+       * https://git.fd.io/vpp/commit/?h=stable/2101&id=d3252adce29e45611cbe2a43b2d37758a864a429
+       */
+      s->out2in.fib_index = rx_fib_index;
+      /* __END_CYLONIX_MOD__ */
       s->in2out.addr = s->out2in.addr;
       s->in2out.port = s->out2in.port;
       s->in2out.fib_index = s->out2in.fib_index;

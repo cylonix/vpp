@@ -25,6 +25,7 @@
 #include <wireguard/wireguard.h>
 
 wg_main_t wg_main;
+vlib_log_class_t wg_logger; /* __CYLONIX_ADD__ */
 
 static clib_error_t *
 wg_init (vlib_main_t * vm)
@@ -43,6 +44,7 @@ wg_init (vlib_main_t * vm)
 			CLIB_CACHE_LINE_BYTES);
 
   wg_timer_wheel_init ();
+  wg_logger = vlib_log_register_class ("wg", "client"); /* __CYLONIX_ADD__ */
 
   return (NULL);
 }

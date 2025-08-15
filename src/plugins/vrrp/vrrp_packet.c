@@ -340,6 +340,11 @@ vrrp_adv_send (vrrp_vr_t * vr, int shutdown)
 
   vec_free (bi);
 
+  /* __BEGIN_CYLONIX_ADD__ */
+  /* Flush the learnt mac address in same bridge */
+  vrrp_vr_flush_l2fib(vr, VRRP_VR_STATE_MASTER);
+  /* __END_CYLONIX_ADD__ */
+
   return 0;
 }
 

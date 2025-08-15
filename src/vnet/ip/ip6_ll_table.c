@@ -78,6 +78,7 @@ ip6_ll_fib_create (u32 sw_if_index)
 	}
     };
     fib_table_entry_update_one_path(
+        ~0, /* __CYLONIX_ADD__ */
         ip6_ll_table.ilt_fibs[sw_if_index],
         &pfx,
         FIB_SOURCE_SPECIAL,
@@ -126,7 +127,7 @@ ip6_ll_table_entry_update (const ip6_ll_prefix_t * ilp,
 
   ip6_ll_prefix_to_fib (ilp, &fp);
   ip6_ll_entry_index =
-    fib_table_entry_update (ip6_ll_fib_get (ilp->ilp_sw_if_index), &fp,
+    fib_table_entry_update (~0, ip6_ll_fib_get (ilp->ilp_sw_if_index), &fp, /* __CYLONIX_MOD__ */
 			    FIB_SOURCE_IP6_ND,
 			    (flags & FIB_ROUTE_PATH_LOCAL ?
 			     FIB_ENTRY_FLAG_LOCAL : FIB_ENTRY_FLAG_NONE),

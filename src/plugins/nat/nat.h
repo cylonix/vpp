@@ -695,6 +695,11 @@ typedef struct snat_main_s
   ip4_main_t *ip4_main;
   ip_lookup_main_t *ip4_lookup_main;
   api_main_t *api_main;
+
+  /* __BEGIN_CYLONIX_ADD__ */
+  /* Logger */
+  vlib_log_class_t log;
+  /* __END_CYLONIX_ADD__ */
 } snat_main_t;
 
 typedef struct
@@ -710,6 +715,7 @@ typedef struct
 } snat_runtime_t;
 
 extern snat_main_t snat_main;
+#define NAT_DBG(...) vlib_log_debug (snat_main.log, __VA_ARGS__); /* __CYLONIX_ADD__ */
 
 // nat pre ed next_node feature classification
 extern vlib_node_registration_t nat_default_node;
